@@ -1,9 +1,6 @@
 import { cookies } from 'next/headers'
 import { SignJWT, jwtVerify } from 'jose'
-
-const SECRET_KEY = new TextEncoder().encode(
-  process.env.USER_AUTH_SECRET || process.env.ADMIN_SECRET || 'sela-cabinets-user-secret-2026'
-)
+import { getUserSecretKey } from './secrets'
 
 export interface UserSession {
   userId: number
@@ -17,12 +14,12 @@ export async function createUserSession(payload: Omit<UserSession, 'exp'>): Prom
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setExpirationTime('14d')
-    .sign(SECRET_KEY)
+    .sign(getUserSecretKey())
 }
 
 export async function verifyUserSession(token: string): Promise<UserSession | null> {
   try {
-    const verified = await jwtVerify(token, SECRET_KEY)
+    const verified = await jwtVerify(token, getUserSecretKey())
     return verified.payload as unknown as UserSession
   } catch {
     return null

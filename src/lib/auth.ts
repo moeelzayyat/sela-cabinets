@@ -1,9 +1,6 @@
 import { cookies } from 'next/headers'
 import { SignJWT, jwtVerify } from 'jose'
-
-const SECRET_KEY = new TextEncoder().encode(
-  process.env.ADMIN_SECRET || 'sela-cabinets-admin-secret-2026'
-)
+import { getAdminSecretKey } from './secrets'
 
 export interface AdminSession {
   authenticated: boolean
@@ -16,14 +13,14 @@ export async function createSession(payload: AdminSession = { authenticated: tru
   const token = await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setExpirationTime('24h')
-    .sign(SECRET_KEY)
+    .sign(getAdminSecretKey())
   
   return token
 }
 
 export async function verifySession(token: string): Promise<AdminSession | null> {
   try {
-    const verified = await jwtVerify(token, SECRET_KEY)
+    const verified = await jwtVerify(token, getAdminSecretKey())
     return verified.payload as AdminSession
   } catch (err) {
     return null

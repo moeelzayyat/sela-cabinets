@@ -1,14 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { jwtVerify } from 'jose'
-
-const ADMIN_SECRET_KEY = new TextEncoder().encode(
-  process.env.ADMIN_SECRET || 'sela-cabinets-admin-secret-2026'
-)
-
-const USER_SECRET_KEY = new TextEncoder().encode(
-  process.env.USER_AUTH_SECRET || process.env.ADMIN_SECRET || 'sela-cabinets-user-secret-2026'
-)
+import { getAdminSecretKey, getUserSecretKey } from '@/lib/secrets'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -26,7 +19,7 @@ export async function middleware(request: NextRequest) {
     }
 
     try {
-      await jwtVerify(token, ADMIN_SECRET_KEY)
+      await jwtVerify(token, getAdminSecretKey())
     } catch {
       return NextResponse.redirect(new URL('/admin/login', request.url))
     }
@@ -45,7 +38,7 @@ export async function middleware(request: NextRequest) {
     }
 
     try {
-      await jwtVerify(token, USER_SECRET_KEY)
+      await jwtVerify(token, getUserSecretKey())
     } catch {
       return NextResponse.redirect(new URL('/account/login', request.url))
     }

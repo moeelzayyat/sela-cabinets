@@ -1,5 +1,6 @@
 import { siteConfig } from '@/config/site'
 import { serviceAreaPages } from '@/config/service-area-pages'
+import { buildBusinessProfileSchema } from '@/config/business-profile'
 import { dedicatedServiceRoutes, type DedicatedServiceId } from '@/config/internal-links'
 import { serializeJsonLd } from '@/components/seo/serialize-json-ld'
 
@@ -22,7 +23,9 @@ export function LocalBusinessJsonLd() {
     logo: `${siteConfig.seo.url}${siteConfig.seo.logo}`,
     image: `${siteConfig.seo.url}${siteConfig.seo.image}`,
     priceRange: '$$',
-    // Social profiles stay omitted until verified public URLs are supplied.
+    // Address, social profiles and hours come from src/config/business-profile.ts
+    // and stay omitted until real, verified values are filled in there.
+    ...buildBusinessProfileSchema(),
     areaServed,
   }
 

@@ -18,6 +18,12 @@ COPY . .
 # real values at runtime; none of these are Docker build arguments.
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
+# NEXT_PUBLIC_* values are baked into the browser bundle at build time, so the
+# GA4 ID must be available during `yarn build`, not only at runtime. In Coolify,
+# set NEXT_PUBLIC_GA_MEASUREMENT_ID (e.g. G-XXXXXXXXXX) as a build variable and
+# redeploy. Left empty, analytics simply stays off.
+ARG NEXT_PUBLIC_GA_MEASUREMENT_ID=""
+ENV NEXT_PUBLIC_GA_MEASUREMENT_ID=$NEXT_PUBLIC_GA_MEASUREMENT_ID
 RUN ADMIN_SECRET="build-only-admin-secret-not-for-runtime-000000" \
     USER_AUTH_SECRET="build-only-user-secret-not-for-runtime-111111" \
     DATABASE_URL="postgresql://build:build@db.build.invalid/build?sslmode=verify-full" \

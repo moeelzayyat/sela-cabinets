@@ -28,6 +28,42 @@ const securityHeaders = [
   { key: 'Content-Security-Policy', value: contentSecurityPolicy },
 ]
 
+// Old /locations/* city pages were switched off in favour of /service-areas/*.
+// Send any link equity they earned to the matching city page, or to the
+// Metro Detroit hub when there is no dedicated page for that city yet.
+// Every target below must exist in src/config/service-area-pages.ts
+// (enforced by tests/unit/locations-redirects.test.ts).
+const locationRedirectSlugs = [
+  'ann-arbor',
+  'canton',
+  'dearborn',
+  'farmington-hills',
+  'livonia',
+  'novi',
+  'royal-oak',
+  'sterling-heights',
+  'troy',
+  'warren',
+]
+
+const locationRedirects = [
+  ...locationRedirectSlugs.map((slug) => ({
+    source: `/locations/${slug}`,
+    destination: `/service-areas/${slug}`,
+    permanent: true,
+  })),
+  {
+    source: '/locations',
+    destination: '/service-areas/metro-detroit',
+    permanent: true,
+  },
+  {
+    source: '/locations/:path*',
+    destination: '/service-areas/metro-detroit',
+    permanent: true,
+  },
+]
+
 function isCanonicalProductionOrigin() {
   const configuredUrl = process.env.NEXT_PUBLIC_APP_URL
   if (!configuredUrl) return false
@@ -76,6 +112,7 @@ const nextConfig = {
         destination: '/blog/kitchen-cabinet-planning-detroit',
         permanent: true,
       },
+      ...locationRedirects,
     ]
   },
   async headers() {

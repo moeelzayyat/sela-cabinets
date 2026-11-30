@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { BreadcrumbSchema } from '@/components/seo/SchemaMarkup'
 import { LocalBusinessJsonLd } from '@/components/seo/json-ld'
 import { siteConfig } from '@/config/site'
+import { buildBusinessProfileSchema } from '@/config/business-profile'
 
 function parseJsonLd(container: HTMLElement) {
   const script = container.querySelector('script[type="application/ld+json"]')
@@ -35,5 +36,43 @@ describe('public structured data', () => {
     const items = schema.itemListElement as Array<{ item: string }>
 
     expect(items[0].item).toBe(`${siteConfig.seo.url}/`)
+  })
+})
+
+describe('business profile placeholders', () => {
+  const empty = {
+    address: {
+      streetAddress: '',
+      addressLocality: '',
+      addressRegion: 'MI',
+      postalCode: '',
+      addressCountry: 'US',
+    },
+    sameAs: [],
+    openingHours: [],
+  } as const
+
+  it('publishes nothing while the placeholders are empty', () => {
+    expect(buildBusinessProfileSchema(empty)).toEqual({})
+  })
+
+  it('publishes address, profiles and hours once real values are filled in', () => {
+    const fields = buildBusinessProfileSchema({
+      address: { ...empty.address, addressLocality: 'Detroit', postalCode: '48201' },
+      sameAs: ['https://example.com/profile', 'not-a-url'],
+      openingHours: [{ days: ['Monday'], opens: '09:00', closes: '17:00' }],
+    })
+
+    expect(fields.address).toEqual({
+      '@type': 'PostalAddress',
+      addressLocality: 'Detroit',
+      addressRegion: 'MI',
+      postalCode: '48201',
+      addressCountry: 'US',
+    })
+    expect(fields.sameAs).toEqual(['https://example.com/profile'])
+    expect(fields.openingHoursSpecification).toEqual([
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday'], opens: '09:00', closes: '17:00' },
+    ])
   })
 })

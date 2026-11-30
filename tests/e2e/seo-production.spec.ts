@@ -127,8 +127,20 @@ test('old cost URL permanently redirects to the truthful planning guide', async 
   expect(response.headers().location).toBe('/blog/kitchen-cabinet-planning-detroit')
 })
 
+test('retired /locations pages permanently redirect to service-area pages', async ({ request }) => {
+  const cases = {
+    '/locations/royal-oak': '/service-areas/royal-oak',
+    '/locations/birmingham': '/service-areas/metro-detroit',
+  }
+  for (const [route, target] of Object.entries(cases)) {
+    const response = await request.get(route, { maxRedirects: 0 })
+    expect([301, 308], route).toContain(response.status())
+    expect(response.headers().location, route).toBe(target)
+  }
+})
+
 test('unapproved local landing pages fail closed', async ({ request }) => {
-  for (const route of ['/locations/royal-oak', '/service-areas/not-a-real-city']) {
+  for (const route of ['/service-areas/not-a-real-city']) {
     const response = await request.get(route, { maxRedirects: 0 })
     expect(response.status(), route).toBe(404)
     expect(response.headers()['x-robots-tag'], route).toBe('noindex, nofollow')
